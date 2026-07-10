@@ -1,0 +1,331 @@
+{
+  "name": "Multi-app log — Telegram to Airtable",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": "={{ [\"message\"] }}",
+        "additionalFields": {}
+      },
+      "id": "1558f05e-c4c7-4d64-88cd-78de4af88f20",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        80
+      ],
+      "webhookId": "telegram-log-webhook",
+      "credentials": {
+        "telegramApi": {
+          "id": "nzbcJmRWnWwlMBZa",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76f5de75-0020-4bd5-835f-4ebca85e780d",
+              "name": "Timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "54a698c4-c56a-498d-a5e7-94695d5300da",
+              "name": "Sender",
+              "value": "={{ $json.message.from.username \n\n $json.message.from.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "bacadc13-e963-4bce-b337-628b63bcc8fa",
+              "name": "Chat",
+              "value": "={{ String($json.message.chat.id) }}{{ $json.message.chat.title ? ' - ' + $json.message.chat.title : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "47b23d2f-1498-4acd-9a2b-20bd123d05cc",
+              "name": "Message text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "086718fe-c3f6-4fd1-9fec-49785d4962e8",
+              "name": "Status",
+              "value": "New",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8429e57b-01a3-48e2-93c9-c974f64661a6",
+      "name": "Set - Normalize Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json['Message text'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3579d674-9aa2-456f-8ce9-a547e5c2e5e8",
+      "name": "IF - Skip Empty Messages",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5efedd8f-88f3-4031-b22a-ca3bdf9fdb0f",
+      "name": "No Operation - Skipped",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        192
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "790641b2-256a-4ad8-977d-ce2abad01287",
+      "name": "Manual Trigger (Dry Run)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"message\": {\n    \"text\": \"How do I implement RAG for my documents?\",\n    \"from\": { \"username\": \"sample_user\", \"first_name\": \"Sample\" },\n    \"chat\": { \"id\": -1001234567890, \"title\": \"Support\" }\n  }\n}",
+        "options": {}
+      },
+      "id": "96af2566-a387-456e-9e07-7cdb3f2dcf10",
+      "name": "Sample Telegram Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appivb7XBcqzMJDwt",
+          "mode": "list",
+          "cachedResultName": "Client Requests Log",
+          "cachedResultUrl": "https://airtable.com/appivb7XBcqzMJDwt"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUariUd3qGP2wzd",
+          "mode": "list",
+          "cachedResultName": "n8n Telegram LAB",
+          "cachedResultUrl": "https://airtable.com/appivb7XBcqzMJDwt/tblUariUd3qGP2wzd"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.Timestamp }}",
+            "Sender": "={{ $json.Sender }}",
+            "Chat": "={{ $json.Chat }}",
+            "Message text": "={{ $json[\"Message text\"] }}",
+            "Status": "New"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Chat",
+              "displayName": "Chat",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Message text",
+              "displayName": "Message text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        -16
+      ],
+      "id": "78f3795f-c38e-4e62-8eb2-a92741ff18ac",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Qn3zGSs4MRiUdNLD",
+          "name": "Airtable Personal Access Token account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set - Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Normalize Fields": {
+      "main": [
+        [
+          {
+            "node": "IF - Skip Empty Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Skip Empty Messages": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation - Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger (Dry Run)": {
+      "main": [
+        [
+          {
+            "node": "Sample Telegram Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Telegram Payload": {
+      "main": [
+        [
+          {
+            "node": "Set - Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1b0068c5-2b41-4576-b55d-dc5877800495",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "830695148bd1ae79a7685a5d7f1fa337ea0c44b5e0b04bf9816d60425264c85f"
+  },
+  "id": "0PjxNEgTAPtjx71r",
+  "tags": []
+}
